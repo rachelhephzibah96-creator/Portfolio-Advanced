@@ -1,0 +1,37 @@
+:root {
+    --primary: #00f2fe;
+    --secondary: #4facfe;
+    --bg: #050816;
+    --glass: rgba(255, 255, 255, 0.03);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+body { background: var(--bg); color: #fff; overflow-x: hidden; }
+
+/* 3D Canvas Fixed Background */
+.webgl { position: fixed; top: 0; left: 0; outline: none; z-index: -1; }
+
+.glass {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.hero { height: 100vh; display: flex; align-items: center; justify-content: center; }
+.hero-content { padding: 50px; text-align: center; transform-style: preserve-3d; }
+
+.card { padding: 30px; margin-bottom: 30px; transition: all 0.5s ease; cursor: pointer; }
+.card:hover { 
+    background: rgba(255, 255, 255, 0.08); 
+    transform: perspective(1000px) rotateX(5deg) rotateY(-5deg); 
+}
+
+.skills-3d-container {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 20px;
+}
+.skill-item {
+    padding: 15px 30px; background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: 50px; font-weight: bold; transform-style: preserve-3d;
+}

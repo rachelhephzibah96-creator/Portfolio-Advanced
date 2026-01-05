@@ -1,0 +1,85 @@
+// --- THREE.JS CONFIGURATION ---
+const canvas = document.querySelector('.webgl');
+const scene = new THREE.Scene();
+
+// 1. Particle System (The 3D Background)
+const particlesGeometry = new THREE.BufferGeometry();
+const particlesCount = 5000;
+const posArray = new Float32Array(particlesCount * 3);
+
+for(let i=0; i < particlesCount * 3; i++) {
+    posArray[i] = (Math.random() - 0.5) * 10;
+}
+particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+const material = new THREE.PointsMaterial({
+    size: 0.005,
+    color: '#00f2fe',
+    transparent: true
+});
+
+const particlesMesh = new THREE.Points(particlesGeometry, material);
+scene.add(particlesMesh);
+
+// 2. Camera & Renderer
+const sizes = { width: window.innerWidth, height: window.innerHeight };
+const camera = new THREE.PerspectiveCamera(75, sizes.width / sizes.height, 0.1, 100);
+camera.position.z = 2;
+scene.add(camera);
+
+const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+renderer.setSize(sizes.width, sizes.height);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+// 3. Mouse Interaction
+document.addEventListener('mousemove', (event) => {
+    const mouseX = event.clientX / sizes.width - 0.5;
+    const mouseY = event.clientY / sizes.height - 0.5;
+    gsap.to(particlesMesh.rotation, { y: mouseX * 0.5, x: -mouseY * 0.5, duration: 2 });
+});
+
+// --- GSAP ANIMATIONS ---
+gsap.registerPlugin(ScrollTrigger);
+
+// Hero Reveal
+gsap.from(".reveal", { 
+    opacity: 0, 
+    y: 100, 
+    stagger: 0.2, 
+    duration: 1.5, 
+    ease: "power4.out" 
+});
+
+// Experience Card Animations (ScrollTrigger)
+gsap.utils.toArray(".animate-card").forEach(card => {
+    gsap.from(card, {
+        scrollTrigger: {
+            trigger: card,
+            start: "top 80%",
+            toggleActions: "play none none reverse"
+        },
+        opacity: 0,
+        x: -100,
+        duration: 1,
+        ease: "power2.out"
+    });
+});
+
+// Animate Three.js loop
+const clock = new THREE.Clock();
+const tick = () => {
+    const elapsedTime = clock.getElapsedTime();
+    particlesMesh.rotation.y = elapsedTime * 0.05;
+    renderer.render(scene, camera);
+    window.requestAnimationFrame(tick);
+};
+tick();
+
+// Handle Window Resize
+window.addEventListener('resize', () => {
+    sizes.width = window.innerWidth;
+    sizes.height = window.innerHeight;
+    camera.aspect = sizes.width / sizes.height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(sizes.width, sizes.height);
+});
